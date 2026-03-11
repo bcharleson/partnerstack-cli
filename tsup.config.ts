@@ -6,7 +6,7 @@ export default defineConfig({
     mcp: 'src/mcp.ts',
   },
   format: ['esm'],
-  target: 'node18',
+  target: 'node20',
   clean: true,
   splitting: false,
   sourcemap: true,
