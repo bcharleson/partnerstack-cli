@@ -9,7 +9,8 @@
   "files": [
     "dist",
     "AGENTS.md",
-    "CLAUDE.md"
+    "CLAUDE.md",
+    "skills"
   ],
   "scripts": {
     "dev": "tsx src/index.ts",
