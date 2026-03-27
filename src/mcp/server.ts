@@ -10,7 +10,7 @@ export async function startMcpServer(): Promise<void> {
 
   const server = new McpServer({
     name: 'partnerstack',
-    version: '0.1.1',
+    version: '0.1.2',
   });
 
   // Register every CommandDefinition as an MCP tool
