@@ -1,19 +1,39 @@
 import { loadConfig } from './config.js';
 import { AuthError } from './errors.js';
 
-export async function resolveApiKey(flagKey?: string): Promise<string> {
-  // 1. --api-key flag takes highest priority
-  if (flagKey) return flagKey;
+export interface PartnerStackCredentials {
+  publicKey: string;
+  secretKey: string;
+}
 
-  // 2. PARTNERSTACK_API_KEY environment variable
-  const envKey = process.env.PARTNERSTACK_API_KEY;
-  if (envKey) return envKey;
+export async function resolveCredentials(
+  flagPublicKey?: string,
+  flagSecretKey?: string,
+): Promise<PartnerStackCredentials> {
+  const publicKey = flagPublicKey ?? process.env.PARTNERSTACK_API_KEY;
+  const secretKey = flagSecretKey ?? process.env.PARTNERSTACK_SECRET_KEY;
 
-  // 3. Stored config from ~/.partnerstack-cli/config.json
+  if (publicKey && secretKey) return { publicKey, secretKey };
+
   const config = await loadConfig();
-  if (config?.api_key) return config.api_key;
+  const resolvedPublicKey = publicKey ?? config?.api_key;
+  const resolvedSecretKey = secretKey ?? config?.secret_key;
 
+  if (resolvedPublicKey && resolvedSecretKey) {
+    return { publicKey: resolvedPublicKey, secretKey: resolvedSecretKey };
+  }
+
+  if (!resolvedPublicKey && !resolvedSecretKey) {
+    throw new AuthError(
+      'No API credentials found. Set PARTNERSTACK_API_KEY + PARTNERSTACK_SECRET_KEY, use --api-key + --secret-key, or run: partnerstack login',
+    );
+  }
+  if (!resolvedPublicKey) {
+    throw new AuthError(
+      'Public key (pk_*) missing. Set PARTNERSTACK_API_KEY, use --api-key, or run: partnerstack login',
+    );
+  }
   throw new AuthError(
-    'No API key found. Set PARTNERSTACK_API_KEY, use --api-key, or run: partnerstack login',
+    'Secret key (sk_*) missing. Set PARTNERSTACK_SECRET_KEY, use --secret-key, or run: partnerstack login',
   );
 }

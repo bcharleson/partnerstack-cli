@@ -20,7 +20,13 @@ const statsExport: CommandDefinition = {
   endpoint: { method: 'POST', path: '/vendor_report_export/{reportKey}' },
   fieldMappings: { reportKey: 'path' },
   handler: async (input, client) => {
-    return client.post(`/vendor_report_export/${encodeURIComponent(input.reportKey as string)}`);
+    const result = await client.post<Record<string, unknown> | undefined>(
+      `/vendor_report_export/${encodeURIComponent(input.reportKey as string)}`,
+    );
+    return {
+      ...(result ?? {}),
+      note: 'Report queued for email delivery. Check your inbox — delivery may take up to 30 minutes.',
+    };
   },
 };
 

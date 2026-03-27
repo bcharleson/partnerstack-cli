@@ -1,6 +1,6 @@
 import { Command } from 'commander';
 import { loadConfig, getConfigPath } from '../../core/config.js';
-import { resolveApiKey } from '../../core/auth.js';
+import { resolveCredentials } from '../../core/auth.js';
 import { output, outputError } from '../../core/output.js';
 import type { GlobalOptions } from '../../core/types.js';
 
@@ -12,23 +12,33 @@ export function registerStatusCommand(program: Command): void {
       const globalOpts = program.opts() as GlobalOptions;
 
       try {
-        let apiKey: string | undefined;
+        let publicKey: string | undefined;
+        let secretKey: string | undefined;
 
         try {
-          apiKey = await resolveApiKey(globalOpts.apiKey);
+          const creds = await resolveCredentials(globalOpts.apiKey, globalOpts.secretKey);
+          publicKey = creds.publicKey;
+          secretKey = creds.secretKey;
         } catch {
-          // No key available
+          // No credentials available — will report unauthenticated below
         }
 
-        if (!apiKey) {
+        if (!publicKey || !secretKey) {
+          const config = await loadConfig();
+          const missingKeys: string[] = [];
+          if (!publicKey && !config?.api_key) missingKeys.push('public key (pk_*)');
+          if (!secretKey && !config?.secret_key) missingKeys.push('secret key (sk_*)');
+
           const result = {
             authenticated: false,
             config_path: getConfigPath(),
+            missing: missingKeys,
             message: 'Not authenticated. Run: partnerstack login',
           };
 
           if (globalOpts.output === 'pretty' || process.stdin.isTTY) {
             console.log('Not authenticated.');
+            if (missingKeys.length) console.log(`Missing: ${missingKeys.join(', ')}`);
             console.log('Run: partnerstack login');
           } else {
             output(result, globalOpts);
@@ -37,23 +47,25 @@ export function registerStatusCommand(program: Command): void {
         }
 
         const config = await loadConfig();
+        const keySource = globalOpts.apiKey ? 'flag' : process.env.PARTNERSTACK_API_KEY ? 'env' : 'config';
+
         const result = {
           authenticated: true,
           config_path: getConfigPath(),
-          key_source: globalOpts.apiKey
-            ? 'flag'
-            : process.env.PARTNERSTACK_API_KEY
-              ? 'env'
-              : 'config',
-          key_preview: config?.api_key
-            ? `${config.api_key.slice(0, 8)}...`
-            : apiKey.slice(0, 8) + '...',
+          key_source: keySource,
+          public_key_preview: publicKey.slice(0, 10) + '...',
+          secret_key_present: true,
         };
+
+        if (config?.api_key) {
+          Object.assign(result, { public_key_preview: config.api_key.slice(0, 10) + '...' });
+        }
 
         if (globalOpts.output === 'pretty' || process.stdin.isTTY) {
           console.log('Authenticated');
-          console.log(`Key source: ${result.key_source}`);
-          console.log(`Key preview: ${result.key_preview}`);
+          console.log(`Key source:         ${result.key_source}`);
+          console.log(`Public key preview: ${result.public_key_preview}`);
+          console.log(`Secret key:         present`);
         } else {
           output(result, globalOpts);
         }

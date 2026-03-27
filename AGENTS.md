@@ -6,11 +6,12 @@
 # Install
 npm install -g partnerstack-cli
 
-# Authenticate
-export PARTNERSTACK_API_KEY="your_api_key_here"
+# Authenticate (PartnerStack requires BOTH a public key and secret key)
+export PARTNERSTACK_API_KEY="pk_live_..."
+export PARTNERSTACK_SECRET_KEY="sk_live_..."
 
 # Or use the login command
-partnerstack login --api-key "your_api_key_here"
+partnerstack login --api-key "pk_live_..." --secret-key "sk_live_..."
 
 # Verify
 partnerstack status
@@ -21,14 +22,17 @@ partnerstack partnerships list --pretty
 
 ## Authentication
 
-**Priority order:** `--api-key` flag → `PARTNERSTACK_API_KEY` env var → `~/.partnerstack-cli/config.json`
+PartnerStack uses HTTP Basic Auth with your **public key** (`pk_*`) as the username and **secret key** (`sk_*`) as the password. Both keys are required for every API call.
 
-For agents, always use the environment variable:
+**Priority order (per key):** `--api-key` / `--secret-key` flags → `PARTNERSTACK_API_KEY` / `PARTNERSTACK_SECRET_KEY` env vars → `~/.partnerstack-cli/config.json`
+
+For agents, always use environment variables:
 ```bash
-export PARTNERSTACK_API_KEY="your_key"
+export PARTNERSTACK_API_KEY="pk_live_..."
+export PARTNERSTACK_SECRET_KEY="sk_live_..."
 ```
 
-Get your API key: Partner Dashboard → Settings → API → Reveal
+Get your API keys: Partner Dashboard → Settings → API → Reveal Public Key / Reveal Secret Key
 
 ## Output Format
 
@@ -145,7 +149,7 @@ partnerstack groups list [--limit N] [--starting-after <cursor>]
 
 ### links (1 command)
 ```bash
-partnerstack links list <partnership-identifier> [--limit N] [--starting-after <cursor>]
+partnerstack links list <partnership-key> [--limit N] [--starting-after <cursor>]
 ```
 
 ### applications (1 command)
@@ -192,7 +196,7 @@ partnerstack payouts list [--limit N] [--starting-after <cursor>] [--order-by cr
 # List all partnerships
 partnerstack partnerships list --limit 100 --fields "key,name"
 
-# Get links for a specific partnership
+# Get links for a specific partnership (pass the partnership's key field)
 partnerstack links list <partnership-key>
 ```
 
@@ -273,25 +277,11 @@ Add to your MCP config file (e.g., `~/.claude/claude_desktop_config.json`):
 {
   "mcpServers": {
     "partnerstack": {
-      "command": "node",
-      "args": ["/path/to/partnerstack-cli/dist/mcp.js"],
-      "env": {
-        "PARTNERSTACK_API_KEY": "your_api_key_here"
-      }
-    }
-  }
-}
-```
-
-Or using npx (after publishing):
-```json
-{
-  "mcpServers": {
-    "partnerstack": {
       "command": "npx",
       "args": ["-y", "partnerstack-cli", "mcp"],
       "env": {
-        "PARTNERSTACK_API_KEY": "your_api_key_here"
+        "PARTNERSTACK_API_KEY": "pk_live_...",
+        "PARTNERSTACK_SECRET_KEY": "sk_live_..."
       }
     }
   }
@@ -335,4 +325,4 @@ payouts_list
 12. **Marketplace API:** Uses same API key but represents the partner view of available programs.
 13. **`--quiet` flag:** Useful for fire-and-forget operations where you only care about success/failure.
 14. **Rate limits:** The client has built-in exponential backoff for 429 responses.
-15. **Auth errors:** If you get `AUTH_ERROR`, check that `PARTNERSTACK_API_KEY` is set correctly.
+15. **Auth errors:** If you get `AUTH_ERROR`, check that both `PARTNERSTACK_API_KEY` (pk_*) and `PARTNERSTACK_SECRET_KEY` (sk_*) are set. Both are required.

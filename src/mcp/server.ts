@@ -1,16 +1,16 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import { allCommands } from '../commands/index.js';
-import { resolveApiKey } from '../core/auth.js';
+import { resolveCredentials } from '../core/auth.js';
 import { PartnerStackClient } from '../core/client.js';
 
 export async function startMcpServer(): Promise<void> {
-  const apiKey = await resolveApiKey();
-  const client = new PartnerStackClient({ apiKey });
+  const { publicKey, secretKey } = await resolveCredentials();
+  const client = new PartnerStackClient({ publicKey, secretKey });
 
   const server = new McpServer({
     name: 'partnerstack',
-    version: '0.1.0',
+    version: '0.1.1',
   });
 
   // Register every CommandDefinition as an MCP tool

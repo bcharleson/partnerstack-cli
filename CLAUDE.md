@@ -33,8 +33,8 @@ const exampleCommand: CommandDefinition = {
 | `src/core/types.ts` | `CommandDefinition`, `PartnerStackClient` interface, `PartnerStackPaginatedResponse`, `PartnerStackConfig`, `GlobalOptions` |
 | `src/core/client.ts` | HTTP client. **CRITICAL: auto-unwraps `{ status, message, data }` envelope. Handlers never see the envelope.** |
 | `src/core/handler.ts` | `executeCommand()` — builds HTTP from CommandDefinition. Converts camelCase fields to snake_case for query params. DELETE returns `{ status: 'deleted', key }`. |
-| `src/core/auth.ts` | `resolveApiKey()` — flag → env → config file |
-| `src/core/config.ts` | `~/.partnerstack-cli/config.json` — stores `{ api_key }` |
+| `src/core/auth.ts` | `resolveCredentials()` — flag → env → config file. Returns `{ publicKey, secretKey }` |
+| `src/core/config.ts` | `~/.partnerstack-cli/config.json` — stores `{ api_key, secret_key }` |
 | `src/core/output.ts` | `output()` — JSON stdout. For paginated responses, unwraps `items` array for `--fields` |
 | `src/core/errors.ts` | `PartnerStackError` hierarchy. `formatError()` for consistent error output |
 | `src/mcp/server.ts` | McpServer — iterates `allCommands`, registers each as MCP tool |
@@ -72,7 +72,7 @@ src/
 ## PartnerStack API Specifics
 
 **Base URL:** `https://api.partnerstack.com/api/v2`
-**Auth:** `Authorization: Bearer <api_key>` (PARTNERSTACK_API_KEY env var)
+**Auth:** HTTP Basic Auth — `Authorization: Basic base64(publicKey:secretKey)`. Requires `PARTNERSTACK_API_KEY` (pk_*) + `PARTNERSTACK_SECRET_KEY` (sk_*)
 
 **Response envelope (auto-unwrapped by client.ts):**
 ```json

@@ -1,6 +1,6 @@
 import { Command } from 'commander';
 import type { CommandDefinition, GlobalOptions } from '../core/types.js';
-import { resolveApiKey } from '../core/auth.js';
+import { resolveCredentials } from '../core/auth.js';
 import { PartnerStackClient } from '../core/client.js';
 import { output, outputError } from '../core/output.js';
 
@@ -116,9 +116,9 @@ function registerCommand(parent: Command, cmdDef: CommandDefinition): void {
         globalOpts.output = 'pretty';
       }
 
-      // Resolve API key
-      const apiKey = await resolveApiKey(globalOpts.apiKey);
-      const client = new PartnerStackClient({ apiKey });
+      // Resolve API credentials (Basic Auth: publicKey:secretKey)
+      const { publicKey, secretKey } = await resolveCredentials(globalOpts.apiKey, globalOpts.secretKey);
+      const client = new PartnerStackClient({ publicKey, secretKey });
 
       // Build input from positional args + options
       const input: Record<string, any> = {};

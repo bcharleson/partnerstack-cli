@@ -79,10 +79,12 @@ export interface PartnerStackPaginatedResponse<T> {
 
 export interface PartnerStackConfig {
   api_key: string;
+  secret_key: string;
 }
 
 export interface GlobalOptions {
   apiKey?: string;
+  secretKey?: string;
   output?: 'json' | 'pretty';
   quiet?: boolean;
   fields?: string;

@@ -12,23 +12,25 @@ const BASE_URL = 'https://api.partnerstack.com/api/v2';
 const MAX_RETRIES = 3;
 const REQUEST_TIMEOUT = 30_000;
 const WRITE_TIMEOUT = 15_000;
-const VERSION = '0.1.0';
+const VERSION = '0.1.1';
 
 interface ClientOptions {
-  apiKey: string;
+  publicKey: string;
+  secretKey: string;
   baseUrl?: string;
   maxRetries?: number;
   timeout?: number;
 }
 
 export class PartnerStackClient implements IPartnerStackClient {
-  private apiKey: string;
+  private authHeader: string;
   private baseUrl: string;
   private maxRetries: number;
   private timeout: number;
 
   constructor(options: ClientOptions) {
-    this.apiKey = options.apiKey;
+    const credentials = Buffer.from(`${options.publicKey}:${options.secretKey}`).toString('base64');
+    this.authHeader = `Basic ${credentials}`;
     this.baseUrl = options.baseUrl ?? BASE_URL;
     this.maxRetries = options.maxRetries ?? MAX_RETRIES;
     this.timeout = options.timeout ?? REQUEST_TIMEOUT;
@@ -58,7 +60,7 @@ export class PartnerStackClient implements IPartnerStackClient {
     }
 
     const headers: Record<string, string> = {
-      Authorization: `Bearer ${this.apiKey}`,
+      Authorization: this.authHeader,
       Accept: 'application/json',
       'User-Agent': `partnerstack-cli/${VERSION}`,
     };
